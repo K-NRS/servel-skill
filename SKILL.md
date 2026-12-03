@@ -1026,7 +1026,9 @@ servel infra rm db --volumes          # Delete ONLY db's own volumes on THIS nod
                                       #   --force included (its --volumes deletes by prefix): upgrade servers first.
                                       #   A busy volume is freed only by stopping db's recorded containers.
                                       #   `servel rm @db --dry-run` previews too (it used to really remove).
-servel infra check                    # Orphaned constraints, port conflicts, stuck services, state mismatches, overlay reachability
+servel infra check                    # Orphaned constraints, port conflicts, stuck services, state mismatches, overlay reachability,
+                                      #   post-quantum TLS on every public ingress IPv4 :443 (X25519MLKEM768 only — pq_tls_unsupported
+                                      #   warns that Cloudflare "Post-quantum hybrid" origin mode would 525). Traefik image pinned traefik:v3.8.
 servel infra check mydb               # SAME checks + the FULL resilience scan, scoped to this infra
 servel infra check --all-nodes        # Cluster-wide resilience scan across every configured remote (skips swarm workers)
 # The resilience layer runs ONLY with a [name] or --all-nodes — a bare `infra check` never runs it.
