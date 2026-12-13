@@ -438,11 +438,11 @@ Task -> What are you trying to do?
 |
 +- Volumes -> servel volumes | servel volumes inspect <name>
 |
-+- Where do my images go? -> autodetected from git origin
-|   +- ghcr.io/<owner>/<repo>          (GitHub origin)
-|   +- registry.gitlab.com/<grp>/<prj> (GitLab origin)
-|   +- self-hosted                     (no git remote)
-|   +- override: servel.yaml `registry: <url|self-hosted|named>`
++- Where do my images go? -> the server's default registry (multi-node; single node builds locally)
+|   +- servel.yaml `registry: <host/owner/repo|self-hosted|named>` wins
+|   +- else server default: servel remote registry set-default <name>
+|   +- else self-hosted servel-registry, auto-deployed on the manager
+|   +- repo path: git origin <owner>/<repo>, else servel/<app> (host from git ONLY when deploying on the server itself, .git present)
 |
 +- Audit -> servel audit list | servel audit export --format csv -o audit.csv
 ```
@@ -1909,9 +1909,20 @@ security:
 
 ### Registry
 
-**Default behavior:** `servel deploy` autodetects the registry from `git remote get-url origin`. GitHub → `ghcr.io/<owner>/<repo>`, GitLab → `registry.gitlab.com/<group>/<project>`. No git remote → self-hosted. Override per-project with `servel.yaml: registry: <url|self-hosted|named>`.
+**Default behavior:** on a multi-node swarm `servel deploy` pushes to the server's default registry; with none it auto-deploys self-hosted `servel-registry`. The git origin names the repo PATH (`<owner>/<repo>`, else `servel/<app>`); it picks the host only when the deploy runs on the server itself with `.git` present — `servel deploy` from a laptop uploads without `.git`, so a GitHub origin does NOT mean ghcr. Override per-project with `servel.yaml: registry: <url|self-hosted|named>`.
 
-Resolver priority: `--registry` flag > `servel.yaml: registry:` > git autodetect > server default > self-hosted.
+Resolver priority: `servel.yaml: registry:` > git autodetect (server-side `.git` only) > server default > self-hosted.
+
+Leave self-hosted (one owner namespace covers every app; image = `<url>/<path>:<tag>`):
+```bash
+servel remote registry add ghcr KN --url ghcr.io/<owner> --username <user> --password <token write:packages>
+servel remote registry set-default ghcr KN          # new deploys push here; self-hosted no longer auto-deployed
+servel registry migrate --all --dry-run             # plan: every image copy, source → target ref
+servel registry migrate --all                       # copy, update each service WITH the target's auth, converge+probe, repoint records
+servel registry decommission --keep-volume          # refuses on multi-node until an external push default is set,
+                                                    # and while any RUNNING service still uses a self-hosted image
+```
+`migrate` moves live services on the self-hosted host (incl. `<app>-job-*` services) + each app's live and previous recorded version (so `rollback` still pulls). Copy failure → that service skipped; failed update → that service reverted to its old image and the run stops; re-run skips finished ones. Audit: `registry.migrate`. Jobs added with an explicit `--image` on self-hosted are listed, not moved. `--continue-on-error` is deprecated.
 
 ```bash
 servel registry                       # Cross-registry table (every configured registry)
@@ -1936,8 +1947,8 @@ servel registry retain --keep 10      # Trim old versions, keep 10 newest per re
 # down to its live pin. servel names it and prunes nothing; fix with `deploy.registry_path` in
 # servel.yaml for one of them.
 servel registry migrate               # Auto-detect project + remote from .servel/state.json (run from project dir)
-servel registry migrate <project>     # Move project to its auto-detected registry (ghcr/gitlab)
-servel registry migrate --all --continue-on-error  # Bulk migrate
+servel registry migrate <project>     # Move servel-<project>, its job services and records to the default registry
+servel registry migrate --all [--to <name|url>]  # Everything on self-hosted; --to overrides the default
 servel registry decommission          # Tear down self-hosted (after migrate, --keep-volume for safety)
 servel registry decommission --volume-only  # Drop ONLY the leftover blob volume after a move to object storage
 ```
