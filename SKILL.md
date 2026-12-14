@@ -1924,7 +1924,7 @@ servel registry migrate --all                       # copy, update each service 
 servel registry decommission --keep-volume          # refuses on multi-node until an external push default is set,
                                                     # and while any RUNNING service still uses a self-hosted image
 ```
-`migrate` moves live services on the self-hosted host (incl. `<app>-job-*` services) + each app's live and previous recorded version (so `rollback` still pulls). Copy failure → that service skipped; failed update → that service reverted to its old image and the run stops; re-run skips finished ones. Audit: `registry.migrate`. Jobs added with an explicit `--image` on self-hosted are listed, not moved. `--continue-on-error` is deprecated.
+`migrate` moves live services on the self-hosted host (incl. `<app>-job-*` services) + each app's live and previous recorded version (so `rollback` still pulls). Copy failure → that service skipped; failed update → that service reverted to its old image and the run stops; re-run skips finished ones and does not re-copy images already on the target; a dropped connection does not stop the server-side run (check `servel audit`, then `--dry-run`). ghcr needs a CLASSIC PAT with `write:packages` (fine-grained tokens have no packages scope). Audit: `registry.migrate`. Jobs added with an explicit `--image` on self-hosted are listed, not moved. `--continue-on-error` is deprecated.
 
 ```bash
 servel registry                       # Cross-registry table (every configured registry)
