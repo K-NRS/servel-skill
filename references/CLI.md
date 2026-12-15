@@ -2738,7 +2738,7 @@ servel run <action> [flags]
 
 ### servel find
 
-Search for deployments and infrastructure across all configured servers.
+Search for deployments and infrastructure across all configured servers, or only the one `--remote` names.
 
 ```bash
 servel find [pattern] [flags]
