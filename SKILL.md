@@ -1386,6 +1386,8 @@ The `degraded` message and audit entry name only the recovery steps that actuall
 
 ### Visitor IP / Forwarded Headers
 
+> **Known issue (2026-12-15):** Traefik's 80/443 are published in swarm ingress mode, so the routing mesh replaces the visitor's address: `X-Real-Ip` is currently a swarm-internal address (e.g. `10.0.0.2`) for every request on KN, navola, noras-tr-0 and servel-official. Do not build IP bans, rate limits or per-visitor analytics on it until the host-mode fix ships. `CF-Connecting-IP` carries the real IP behind Cloudflare but can be forged by requests that bypass Cloudflare, so never use it for security decisions.
+
 **Tell apps to read `X-Real-Ip`. One header, one line, every language.** Servel preconfigures Traefik's entrypoints with `forwardedHeaders.trustedIPs = <all Cloudflare CIDRs>`, so Traefik computes `X-Real-Ip` as the rightmost-not-trusted entry of `X-Forwarded-For` (falling back to socket source). Result: with or without Cloudflare in front, `X-Real-Ip` is the visitor IP. Spoofing via injected XFF entries from outside the trusted set is structurally impossible.
 
 ```js
