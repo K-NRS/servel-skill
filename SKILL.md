@@ -1844,7 +1844,7 @@ servel ban 10.0.0.0/8 --reason "scanner"    # With reason
 servel unban 1.2.3.4                        # Remove server-wide ban
 servel ban ls                               # List server-wide bans
 servel ban clear --yes                      # Clear all server-wide bans
-servel ban sync                             # Replay bans to all nodes (after node rejoin)
+servel ban sync                             # Replay bans to all nodes (after node rejoin; once after upgrading past 2026-12-15 to add the DOCKER-USER rule: older INPUT-only bans never hit web traffic)
 
 # Per-deployment bans (Traefik denyip plugin — needs one-time setup)
 servel remote setup-granularban             # One-time: install denyip Traefik plugin
