@@ -1330,7 +1330,11 @@ servel domains add myapp app.com      # Add domain (auto-SSL)
 servel domains claim [myapp]          # Claim/retry the magic subdomain (domainless deploys auto-claim;
                                       # this is the manual retry after "subdomain pending"). Idempotent.
 servel domains ls                     # List all domains
-servel domains rm myapp app.com       # Remove domain
+servel domains rm myapp app.com       # Remove domain: live routing AND every stored version of the app, so deploy/redeploy/rollback
+                                      # do not bring it back (needs a server with the domains-remove-record feature; an older one prints a note: upgrade-servers, then repeat).
+                                      # Refused while a deploy of the app runs. A domain still in servel.yaml / a saved --domain / the automatic
+                                      # <app>.<server domain> (--no-auto-domain) is added again by the next deploy. Other apps' records are never touched.
+                                      # Without an app name it refuses when several services route the domain, and lists them.
 servel domains redirect old.com new.com # Create redirect
 servel domains remove-redirect old.com # Remove redirect
 servel domains list-redirects         # List redirects
