@@ -2471,6 +2471,7 @@ middlewares:
     exposed_headers: ["X-Total-Count"]
     max_age: 3600
     credentials: true
+  error_pages: app                    # App answers its own 404/500 (page or JSON). Default: servel (servel's page replaces the body). 502/503/504 stay servel's. Whole deployment only; needs `servel deploy`
   compress:
     enabled: true
     excluded_content_types: ["image/png", "image/jpeg"]
